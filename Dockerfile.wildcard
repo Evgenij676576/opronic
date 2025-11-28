@@ -1,0 +1,17 @@
+# Dockerfile с использованием wildcard для обхода проблем с кириллицей
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+
+# Копируем всё
+COPY . /src
+
+# Ищем и собираем первый найденный .csproj
+WORKDIR /src
+RUN find . -name "*.csproj" -type f -print0 | head -z -n 1 | xargs -0 dirname | xargs -I {} sh -c 'cd {} && dotnet publish -c Release -o /app'
+
+# Runtime
+FROM mcr.microsoft.com/dotnet/aspnet:8.0
+WORKDIR /app
+COPY --from=build /app .
+
+ENV ASPNETCORE_URLS=http://+:${PORT}
+ENTRYPOINT ["dotnet", "Опросник.dll"]

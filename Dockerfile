@@ -5,8 +5,9 @@ WORKDIR /source
 # Copy everything
 COPY . .
 
-# Build and publish
-RUN dotnet publish "./Опросник/Опросник.csproj" -c Release -o /app/publish
+# Build and publish - change to project directory first
+WORKDIR /source/Опросник
+RUN dotnet publish "Опросник.csproj" -c Release -o /app/publish
 
 # Runtime stage
 FROM mcr.microsoft.com/dotnet/aspnet:8.0

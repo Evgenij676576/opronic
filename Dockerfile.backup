@@ -1,12 +1,12 @@
 # Самый простой Dockerfile - копируем всё и собираем
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
-WORKDIR /build
 
-# Копируем весь проект
-COPY . .
+# Копируем весь проект в корень
+COPY . /src
 
-# Публикуем приложение
-RUN cd Опросник && dotnet publish -c Release -o /app
+# Переходим в папку проекта и публикуем
+WORKDIR /src/Опросник
+RUN dotnet publish -c Release -o /app
 
 # Runtime образ
 FROM mcr.microsoft.com/dotnet/aspnet:8.0
