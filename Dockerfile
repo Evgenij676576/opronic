@@ -1,23 +1,21 @@
-# Используем официальный образ .NET SDK для сборки
+# Build stage
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
-WORKDIR /app
+WORKDIR /source
 
-# Копируем csproj и восстанавливаем зависимости
-COPY Опросник/*.csproj ./Опросник/
-RUN cd Опросник && dotnet restore
+# Copy everything
+COPY . .
 
-# Копируем все файлы и собираем приложение
-COPY Опросник/ ./Опросник/
-WORKDIR /app/Опросник
-RUN dotnet publish -c Release -o out
+# Build and publish
+RUN dotnet publish "./Опросник/Опросник.csproj" -c Release -o /app/publish
 
-# Используем runtime образ для запуска
+# Runtime stage
 FROM mcr.microsoft.com/dotnet/aspnet:8.0
 WORKDIR /app
-COPY --from=build /app/Опросник/out .
+COPY --from=build /app/publish .
 
-# Указываем порт
-ENV ASPNETCORE_URLS=http://+:$PORT
+# Configure port
+ENV ASPNETCORE_URLS=http://+:${PORT}
+ENV ASPNETCORE_ENVIRONMENT=Production
 
-# Запускаем приложение
+# Run the app
 ENTRYPOINT ["dotnet", "Опросник.dll"]
